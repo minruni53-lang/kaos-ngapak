@@ -1,7 +1,39 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\SessionCheckoutController;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::middleware('auth')->group(function () {
+
+    // Session produk
+    Route::get('/session-produk', [SessionCheckoutController::class, 'index'])
+        ->name('checkout.session');
+
+    Route::post('/produk/{id}/pilih', [SessionCheckoutController::class, 'tambah'])
+        ->name('checkout.tambah');
+
+    Route::patch('/checkout/{id}/jumlah', [SessionCheckoutController::class, 'ubahJumlah'])
+        ->name('checkout.jumlah');
+
+    Route::delete('/checkout/{id}', [SessionCheckoutController::class, 'hapus'])
+        ->name('checkout.hapus');
+
+    // Checkout
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    // Daftar pesanan
+    Route::get('/pesanan', [PesananController::class, 'index'])
+        ->name('pesanan.index');
+
+    // Detail pesanan
+    Route::get('/pesanan/{id}', [PesananController::class, 'show'])
+        ->name('pesanan.detail');
+
 });
