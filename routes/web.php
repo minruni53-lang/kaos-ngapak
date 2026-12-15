@@ -32,7 +32,7 @@ Route::get('/dashboard', function () {
         return redirect()->route('admin.products.index');
     }
 
-    return redirect('/');
+    return redirect()->route('catalog.index');
 })->middleware('auth')->name('dashboard');
 
 // Admin: kelola produk (CRUD)
