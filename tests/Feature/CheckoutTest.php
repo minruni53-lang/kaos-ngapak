@@ -34,8 +34,8 @@ class CheckoutTest extends TestCase
         $response = $this->actingAs($user)
             ->withSession([
                 'checkout_produk' => [
-                    $produk->id_produk => [
-                        'id_produk' => $produk->id_produk,
+                    $produk->id => [
+                        'id' => $produk->id,
                         'jumlah' => 2,
                     ],
                 ],
@@ -59,13 +59,13 @@ class CheckoutTest extends TestCase
 
         $this->assertDatabaseHas('detail_pesanan', [
             'id_pesanan' => $pesanan->id_pesanan,
-            'id_produk' => $produk->id_produk,
+            'id' => $produk->id,
             'jumlah' => 2,
             'subtotal' => 100000,
         ]);
 
         $this->assertDatabaseHas('produk', [
-            'id_produk' => $produk->id_produk,
+            'id' => $produk->id,
             'stok' => 8,
         ]);
 

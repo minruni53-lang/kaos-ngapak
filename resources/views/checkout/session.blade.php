@@ -7,11 +7,7 @@
     <title>Produk Pilihan - Kaos Ngapak</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -41,9 +37,7 @@
             box-shadow: 0 2px 8px rgba(0,0,0,.05);
         }
 
-        h2 {
-            margin-bottom: 25px;
-        }
+        h2 { margin-bottom: 25px; }
 
         .item {
             display: flex;
@@ -54,31 +48,8 @@
             border-bottom: 1px solid #eee;
         }
 
-        .item:last-child {
-            border-bottom: none;
-        }
-
-        .item-info {
-            flex: 1;
-        }
-
-        .item-info p {
-            margin-top: 8px;
-            color: #777;
-        }
-
-        .price {
-            color: #c62828;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        input {
-            width: 65px;
-            padding: 9px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
+        .item-info { flex: 1; }
+        .item-info p { margin-top: 8px; color: #777; }
 
         button, .btn {
             border: none;
@@ -91,15 +62,15 @@
             display: inline-block;
         }
 
-        .delete {
-            background: #555;
+        input {
+            width: 65px;
+            padding: 9px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
         }
 
-        .actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .actions { display: flex; align-items: center; gap: 10px; }
+        .delete { background: #555; }
 
         .total {
             display: flex;
@@ -109,9 +80,7 @@
             margin-top: 25px;
         }
 
-        .total span:last-child {
-            color: #c62828;
-        }
+        .total span:last-child { color: #c62828; }
 
         .bottom {
             display: flex;
@@ -120,10 +89,7 @@
             margin-top: 25px;
         }
 
-        .empty {
-            text-align: center;
-            padding: 40px 10px;
-        }
+        .empty { text-align: center; padding: 40px 10px; }
 
         .message {
             background: #fff0f0;
@@ -134,26 +100,13 @@
         }
 
         @media(max-width:650px) {
-            .item {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .actions {
-                flex-wrap: wrap;
-            }
-
-            .bottom {
-                flex-direction: column;
-            }
-
-            .bottom a {
-                text-align: center;
-            }
+            .item { flex-direction: column; align-items: stretch; }
+            .actions { flex-wrap: wrap; }
+            .bottom { flex-direction: column; }
+            .bottom a { text-align: center; }
         }
     </style>
 </head>
-
 <body>
 
 <header>KAOS NGAPAK</header>
@@ -170,58 +123,54 @@
         <div class="message">{{ session('error') }}</div>
     @endif
 
-    @php
-        $total = 0;
-    @endphp
+    @php $total = 0; @endphp
 
     @forelse($checkoutProduk as $item)
 
         @php
-            $subtotal = $item['produk']->harga * $item['jumlah'];
+            $produk = $item['produk'];
+            $subtotal = $produk->price * $item['jumlah'];
             $total += $subtotal;
         @endphp
 
         <div class="card">
-
             <div class="item">
 
                 <div class="item-info">
-                    <h3>{{ $item['produk']->nama_produk }}</h3>
+                    <h3>{{ $produk->name }}</h3>
 
-                    <p>
-                        Harga:
-                        Rp{{ number_format($item['produk']->harga, 0, ',', '.') }}
-                    </p>
+                    <p>Harga: Rp{{ number_format($produk->price, 0, ',', '.') }}</p>
 
-                    <p>
-                        Stok tersedia: {{ $item['produk']->stok }}
-                    </p>
+                    <p>Stok tersedia: {{ $produk->stock }}</p>
 
-                    <p>
-                        Subtotal:
-                        Rp{{ number_format($subtotal, 0, ',', '.') }}
-                    </p>
+                    @if(!empty($item['warna']))
+                        <p>Warna: {{ $item['warna'] }}</p>
+                    @endif
+
+                    @if(!empty($item['ukuran']))
+                        <p>Ukuran: {{ $item['ukuran'] }}</p>
+                    @endif
+
+                    <p>Subtotal: Rp{{ number_format($subtotal, 0, ',', '.') }}</p>
                 </div>
 
                 <div class="actions">
 
-                    <form action="{{ route('checkout.jumlah', $item['produk']->id_produk) }}"
-                          method="POST">
+                    <form action="{{ route('checkout.jumlah', $produk->id) }}" method="POST">
                         @csrf
                         @method('PATCH')
 
                         <input type="number"
                                name="jumlah"
                                min="1"
-                               max="{{ $item['produk']->stok }}"
+                               max="{{ $produk->stock }}"
                                value="{{ $item['jumlah'] }}"
                                required>
 
                         <button type="submit">Ubah</button>
                     </form>
 
-                    <form action="{{ route('checkout.hapus', $item['produk']->id_produk) }}"
-                          method="POST">
+                    <form action="{{ route('checkout.hapus', $produk->id) }}" method="POST">
                         @csrf
                         @method('DELETE')
 
@@ -229,9 +178,7 @@
                     </form>
 
                 </div>
-
             </div>
-
         </div>
 
     @empty
@@ -251,22 +198,17 @@
 
             <div class="total">
                 <span>Total</span>
-                <span>
-                    Rp{{ number_format($total, 0, ',', '.') }}
-                </span>
+                <span>Rp{{ number_format($total, 0, ',', '.') }}</span>
             </div>
 
             <div class="bottom">
-
-                <a href="{{ route('produk.index') }}" class="btn"
-                   style="background:#555">
+                <a href="{{ route('catalog.index') }}" class="btn" style="background:#555">
                     Kembali ke Katalog
                 </a>
 
                 <a href="{{ route('checkout.index') }}" class="btn">
                     Lanjut Checkout
                 </a>
-
             </div>
 
         </div>

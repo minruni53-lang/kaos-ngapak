@@ -6,6 +6,7 @@ use App\Http\Controllers\PesananController;
 use App\Http\Controllers\SessionCheckoutController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Auth\LoginController;
 
 // Publik: katalog dan detail produk
 Route::get('/produk', [CatalogController::class, 'index'])
@@ -51,3 +52,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class)
         ->except(['show']);
 });
+// Login
+Route::get('/login', [LoginController::class, 'showLogin'])
+    ->name('login');
+
+Route::post('/login', [LoginController::class, 'login'])
+    ->name('login.process');
+
+// Logout
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->name('logout');

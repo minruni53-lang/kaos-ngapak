@@ -101,7 +101,8 @@
         @endphp
 
         {{-- Form ini disiapkan untuk halaman pemesanan milik Aru: ganti action dan method sesuai route-nya --}}
-        <form class="detail" action="#" method="GET">
+        <form class="detail" action="{{ route('checkout.tambah', $product->id) }}" method="POST">
+            @csrf
             <div class="photo">
                 <img src="{{ $product->image_url }}" alt="{{ $product->name }}" onerror="this.style.visibility='hidden'">
             </div>

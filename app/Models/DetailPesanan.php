@@ -13,7 +13,7 @@ class DetailPesanan extends Model
 
     protected $fillable = [
         'id_pesanan',
-        'id_produk',
+        'id',
         'jumlah',
         'subtotal',
     ];
@@ -35,8 +35,8 @@ class DetailPesanan extends Model
     {
         return $this->belongsTo(
             Produk::class,
-            'id_produk',
-            'id_produk'
+            'id',
+            'id'
         );
     }
 }

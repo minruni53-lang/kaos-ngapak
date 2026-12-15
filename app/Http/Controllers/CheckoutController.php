@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\DetailPesanan;
-use App\Models\Produk;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +24,13 @@ class CheckoutController extends Controller
         $checkoutProduk = [];
 
         foreach ($produkSession as $item) {
-            $produk = Produk::find($item['id_produk']);
+            $idProduk = $item['id'] ?? $item['id_produk'] ?? null;
+
+            if (!$idProduk) {
+                continue;
+            }
+
+            $produk = Product::find($idProduk);
 
             if (!$produk) {
                 continue;
@@ -32,7 +38,7 @@ class CheckoutController extends Controller
 
             $checkoutProduk[] = [
                 'produk' => $produk,
-                'jumlah' => (int) $item['jumlah'],
+                'jumlah' => (int) ($item['jumlah'] ?? 1),
             ];
         }
 
@@ -57,77 +63,77 @@ class CheckoutController extends Controller
                 ->with('error', 'Produk checkout kosong.');
         }
 
-        try {
-            $pesanan = DB::transaction(function () use ($request, $produkSession) {
-                $totalHarga = 0;
-                $items = [];
+        $pesanan = DB::transaction(function () use ($request, $produkSession) {
+            $totalHarga = 0;
+            $items = [];
 
-                foreach ($produkSession as $item) {
-                    $produk = Produk::findOrFail($item['id_produk']);
-                    $jumlah = (int) $item['jumlah'];
+            foreach ($produkSession as $item) {
+                $idProduk = $item['id'] ?? $item['id_produk'] ?? null;
 
-                    if ($jumlah < 1) {
-                        throw ValidationException::withMessages([
-                            'jumlah' => 'Jumlah produk tidak valid.',
-                        ]);
-                    }
-
-                    if ($produk->stok < $jumlah) {
-                        throw ValidationException::withMessages([
-                            'stok' => "Stok {$produk->nama_produk} tidak mencukupi.",
-                        ]);
-                    }
-
-                    $subtotal = $produk->harga * $jumlah;
-                    $totalHarga += $subtotal;
-
-                    $items[] = [
-                        'produk' => $produk,
-                        'jumlah' => $jumlah,
-                        'subtotal' => $subtotal,
-                    ];
+                if (!$idProduk) {
+                    continue;
                 }
 
-                $pesanan = Pesanan::create([
-                    'id_pengguna' => Auth::id(),
-                    'tanggal_pesanan' => now(),
-                    'alamat' => $request->alamat,
-                    'status_pesanan' => 'menunggu',
-                    'total_harga' => $totalHarga,
+                $produk = Product::findOrFail($idProduk);
+                $jumlah = (int) ($item['jumlah'] ?? 1);
+
+                if ($jumlah < 1) {
+                    throw ValidationException::withMessages([
+                        'jumlah' => 'Jumlah produk tidak valid.',
+                    ]);
+                }
+
+                if ($produk->stock < $jumlah) {
+                    throw ValidationException::withMessages([
+                        'stok' => "Stok {$produk->name} tidak mencukupi.",
+                    ]);
+                }
+
+                $subtotal = $produk->price * $jumlah;
+                $totalHarga += $subtotal;
+
+                $items[] = [
+                    'produk' => $produk,
+                    'jumlah' => $jumlah,
+                    'subtotal' => $subtotal,
+                ];
+            }
+
+            if (empty($items)) {
+                throw ValidationException::withMessages([
+                    'produk' => 'Tidak ada produk valid untuk dipesan.',
+                ]);
+            }
+
+            $pesanan = Pesanan::create([
+                'id_pengguna' => Auth::id(),
+                'tanggal_pesanan' => now(),
+                'alamat' => $request->alamat,
+                'status_pesanan' => 'menunggu',
+                'total_harga' => $totalHarga,
+            ]);
+
+            foreach ($items as $item) {
+                DetailPesanan::create([
+                    'id_pesanan' => $pesanan->id_pesanan,
+                    'id_produk' => $item['produk']->id,
+                    'jumlah' => $item['jumlah'],
+                    'subtotal' => $item['subtotal'],
                 ]);
 
-                foreach ($items as $item) {
-                    DetailPesanan::create([
-                        'id_pesanan' => $pesanan->id_pesanan,
-                        'id_produk' => $item['produk']->id_produk,
-                        'jumlah' => $item['jumlah'],
-                        'subtotal' => $item['subtotal'],
-                    ]);
+                $item['produk']->decrement(
+                    'stock',
+                    $item['jumlah']
+                );
+            }
 
-                    $item['produk']->decrement(
-                        'stok',
-                        $item['jumlah']
-                    );
-                }
+            return $pesanan;
+        });
 
-                return $pesanan;
-            });
+        session()->forget('checkout_produk');
 
-            session()->forget('checkout_produk');
-
-            return redirect()
-                ->route('pesanan.detail', $pesanan->id_pesanan)
-                ->with('success', 'Pesanan berhasil dibuat.');
-
-        } catch (ValidationException $e) {
-            throw $e;
-
-        } catch (\Throwable $e) {
-            report($e);
-
-            return back()
-                ->withInput()
-                ->with('error', 'Pesanan gagal dibuat. Silakan coba kembali.');
-        }
+        return redirect()
+            ->route('pesanan.detail', $pesanan->id_pesanan)
+            ->with('success', 'Pesanan berhasil dibuat.');
     }
 }
