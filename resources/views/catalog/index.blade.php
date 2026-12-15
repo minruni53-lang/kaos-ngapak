@@ -15,7 +15,7 @@
             --card: #E9E5E3;
             --field: #ECE8E6;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: #fff; padding-bottom: 96px; }
         a { color: inherit; text-decoration: none; }
         .wrap { max-width: 1000px; margin: 0 auto; padding: 0 18px; }
@@ -31,11 +31,17 @@
         .menu-btn svg { width: 26px; height: 26px; stroke: var(--ink); }
         .menu-list {
             display: none; position: absolute; right: 0; top: 66px; z-index: 20; background: #fff;
-            border-radius: 12px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.14); min-width: 180px;
+            border-radius: 12px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.14); min-width: 190px;
         }
         .menu-list.open { display: block; }
-        .menu-list a { display: block; padding: 10px 14px; border-radius: 8px; font-size: 15px; }
-        .menu-list a:hover { background: var(--field); }
+        .menu-list a, .menu-list button {
+            display: block; width: 100%; text-align: left; background: none; border: 0;
+            font: inherit; color: inherit; cursor: pointer;
+            padding: 10px 14px; border-radius: 8px; font-size: 15px;
+        }
+        .menu-list a:hover, .menu-list button:hover { background: var(--field); }
+        .menu-user { padding: 8px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--field); margin-bottom: 4px; }
+        .menu-logout { color: var(--red) !important; font-weight: 600; }
 
         /* Pencarian */
         .search { display: flex; align-items: center; gap: 10px; background: var(--field); border-radius: 12px; padding: 11px 14px; margin-bottom: 18px; }
@@ -87,10 +93,32 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <nav class="menu-list" id="menuList">
+                @auth
+                    <div class="menu-user">
+                        {{ auth()->user()->name }} ({{ auth()->user()->role === 'admin' ? 'Admin' : 'Pelanggan' }})
+                    </div>
+                @endauth
+
                 <a href="{{ route('catalog.index') }}">Katalog</a>
+                @auth
+                    <a href="{{ route('designs.create') }}">Upload Desain</a>
+                @endauth
                 {{-- Ganti '#' dengan route pesanan milik Aru --}}
                 <a href="#">Pesanan saya</a>
-                <a href="{{ route('admin.products.index') }}">Kelola produk</a>
+
+                @if (auth()->check() && auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.products.index') }}">Kelola produk</a>
+                    <a href="{{ route('admin.designs.index') }}">Semua desain</a>
+                @endif
+
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="menu-logout">Logout</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Login</a>
+                @endauth
             </nav>
         </header>
 
@@ -168,10 +196,15 @@
         <a href="{{ route('catalog.index') }}" class="on" aria-label="Katalog">
             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
         </a>
-        {{-- Ganti '#' dengan route daftar pesanan milik Aru --}}
-        <a href="#" aria-label="Pesanan">
-            <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
-        </a>
+        @auth
+            <a href="{{ route('designs.create') }}" aria-label="Upload Desain">
+                <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
+            </a>
+        @else
+            <a href="{{ route('login') }}" aria-label="Login untuk Pesanan">
+                <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
+            </a>
+        @endauth
     </nav>
 
     <script>

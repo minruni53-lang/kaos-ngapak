@@ -47,4 +47,47 @@
 
                 <div>
                     <label for="email" class="block text-sm font-medium text-neutral-700 mb-1.5">Email</label>
-                    <input id="email" type="email" name="email" value
+                    <input id="email" type="email" name="email" value="{{ old('email') }}"
+                           required autofocus autocomplete="username"
+                           class="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/30 focus:border-[#C81E1E]">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-neutral-700 mb-1.5">Password</label>
+                    <input id="password" type="password" name="password"
+                           required autocomplete="current-password"
+                           class="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/30 focus:border-[#C81E1E]">
+                </div>
+
+                <div>
+                    <label for="role" class="block text-sm font-medium text-neutral-700 mb-1.5">Role</label>
+                    <select id="role" name="role"
+                            class="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/30 focus:border-[#C81E1E]">
+                        <option value="pelanggan" @selected(old('role', 'pelanggan') === 'pelanggan')>Pelanggan</option>
+                        <option value="admin" @selected(old('role') === 'admin')>Admin</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center">
+                    <input id="remember" type="checkbox" name="remember"
+                           class="rounded border-neutral-300 text-[#C81E1E] focus:ring-[#C81E1E]">
+                    <label for="remember" class="ml-2 text-sm text-neutral-600">Ingat saya</label>
+                </div>
+
+                <button type="submit"
+                        class="w-full rounded-xl bg-[#C81E1E] hover:bg-[#a51818] text-white font-medium py-2.5 transition">
+                    Masuk
+                </button>
+            </form>
+
+            @if (Route::has('register'))
+                <p class="text-sm text-neutral-500 text-center mt-6">
+                    Belum punya akun?
+                    <a href="{{ route('register') }}" class="text-[#C81E1E] font-medium hover:underline">Daftar</a>
+                </p>
+            @endif
+        </div>
+    </main>
+
+</body>
+</html>

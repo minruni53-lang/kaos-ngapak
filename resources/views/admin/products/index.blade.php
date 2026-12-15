@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root { --red: #D7121F; --ink: #1B1B1B; --muted: #6B6664; --card: #E9E5E3; --line: #E3DCD9; --warm: #FBF4F3; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); background: var(--warm); min-height: 100vh; }
         a { color: inherit; text-decoration: none; }
         .wrap { max-width: 960px; margin: 0 auto; padding: 0 18px 48px; }
@@ -18,8 +18,10 @@
         .brand { display: flex; align-items: center; gap: 12px; }
         .logo { width: 42px; height: 42px; background: var(--red); color: #fff; display: grid; place-items: center; border: 2px solid #fff; outline: 2px solid var(--red); font-weight: 600; font-size: 10px; line-height: 1.05; text-align: center; }
         .brand span { font-family: 'Libre Baskerville', Georgia, serif; font-weight: 700; }
-        .toplinks { display: flex; gap: 16px; font-size: 14px; }
+        .toplinks { display: flex; align-items: center; gap: 16px; font-size: 14px; }
         .toplinks a:hover { color: var(--red); }
+        .logout-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--red); font-weight: 600; cursor: pointer; }
+        .logout-btn:hover { text-decoration: underline; }
 
         h1 { font-family: 'Libre Baskerville', Georgia, serif; font-size: 22px; }
         .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 18px; flex-wrap: wrap; }
@@ -59,6 +61,10 @@
             <nav class="toplinks">
                 <a href="{{ route('admin.products.index') }}">Kelola produk</a>
                 <a href="{{ route('catalog.index') }}">Lihat katalog</a>
+                <form method="POST" action="{{ route('logout') }}" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
             </nav>
         </header>
 

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CustomDesignController;
 use App\Http\Controllers\Admin\ProductController;
 
 Route::get('/', function () {
@@ -26,16 +27,23 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Dashboard (arahin sesuai role)
 Route::get('/dashboard', function () {
-    if (auth()->user()->role === 'admin') {
+    if (auth()->user()->isAdmin()) {
         return redirect()->route('admin.products.index');
     }
 
     return redirect()->route('catalog.index');
 })->middleware('auth')->name('dashboard');
 
-// Admin: kelola produk (CRUD)
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+// Pelanggan: unggah & lihat desain custom
+Route::middleware('auth')->group(function () {
+    Route::get('/pesanan/desain', [CustomDesignController::class, 'create'])->name('designs.create');
+    Route::post('/pesanan/desain', [CustomDesignController::class, 'store'])->name('designs.store');
+    Route::get('/pesanan/desain/{customDesign}', [CustomDesignController::class, 'show'])->name('designs.show');
+});
+
+// Admin: kelola produk & review desain custom
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class)->except(['show']);
+    Route::get('/designs', [CustomDesignController::class, 'index'])->name('designs.index');
 });
