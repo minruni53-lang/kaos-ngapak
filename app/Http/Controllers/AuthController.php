@@ -31,7 +31,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return $this->redirectByRole($user);
     }
 
     public function showLogin()
@@ -48,10 +48,13 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended(route('dashboard'));
+
+            return $this->redirectByRole(Auth::user());
         }
 
-        return back()->withErrors(['email' => 'Email atau password salah.'])->onlyInput('email');
+        return back()
+            ->withErrors(['email' => 'Email atau password salah.'])
+            ->onlyInput('email');
     }
 
     public function logout(Request $request)
@@ -61,5 +64,14 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    protected function redirectByRole(User $user)
+    {
+        if ($user->role === 'admin') {
+            return redirect()->intended('/admin/products');
+        }
+
+        return redirect()->intended('/');
     }
 }
