@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,6 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('pesanan');
+
         Schema::create('pesanan', function (Blueprint $table) {
             $table->id('id_pesanan');
 
@@ -18,6 +19,7 @@ return new class extends Migration
 
             $table->dateTime('tanggal_pesanan');
             $table->text('alamat');
+
             $table->enum('status_pesanan', [
                 'menunggu',
                 'diproses',

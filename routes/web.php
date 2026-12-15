@@ -52,13 +52,3 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class)
         ->except(['show']);
 });
-// Login
-Route::get('/login', [LoginController::class, 'showLogin'])
-    ->name('login');
-
-Route::post('/login', [LoginController::class, 'login'])
-    ->name('login.process');
-
-// Logout
-Route::post('/logout', [LoginController::class, 'logout'])
-    ->name('logout');

@@ -19,7 +19,7 @@ class PesananController extends Controller
     {
         $pesanan = Pesanan::with('detailPesanan.produk')
             ->where('id_pengguna', Auth::id())
-            ->where('id_pesanan', $id)
+            ->where('id', $id)
             ->firstOrFail();
 
         return view('pesanan.detail', compact('pesanan'));

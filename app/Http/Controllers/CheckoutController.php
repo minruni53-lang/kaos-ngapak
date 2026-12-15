@@ -115,7 +115,7 @@ class CheckoutController extends Controller
 
             foreach ($items as $item) {
                 DetailPesanan::create([
-                    'id_pesanan' => $pesanan->id_pesanan,
+                    'id_pesanan' => $pesanan->id,
                     'id_produk' => $item['produk']->id,
                     'jumlah' => $item['jumlah'],
                     'subtotal' => $item['subtotal'],
@@ -133,7 +133,7 @@ class CheckoutController extends Controller
         session()->forget('checkout_produk');
 
         return redirect()
-            ->route('pesanan.detail', $pesanan->id_pesanan)
+            ->route('pesanan.detail', $pesanan->id)
             ->with('success', 'Pesanan berhasil dibuat.');
     }
 }
