@@ -26,7 +26,16 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+// Dashboard (arahin sesuai role)
+Route::get('/dashboard', function () {
+    if (auth()->user()->role === 'admin') {
+        return redirect()->route('admin.products.index');
+    }
+
+    return redirect('/');
+})->middleware('auth')->name('dashboard');
+
 // Admin: kelola produk (CRUD)
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class)->except(['show']);
 });
