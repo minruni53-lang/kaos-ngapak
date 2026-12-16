@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('produk', function (Blueprint $table) {
-            $table->id('id_produk');
+            $table->id('id');
             $table->foreignId('id_kategori')
                   ->constrained('kategori', 'id_kategori')
                   ->cascadeOnDelete();

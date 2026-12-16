@@ -16,8 +16,8 @@ return new class extends Migration
                   ->constrained('pesanan', 'id_pesanan')
                   ->cascadeOnDelete();
 
-            $table->foreignId('id_produk')
-                  ->constrained('produk', 'id_produk')
+            $table->foreignId('id')
+                  ->constrained('produk', 'id')
                   ->cascadeOnDelete();
 
             $table->integer('jumlah');
